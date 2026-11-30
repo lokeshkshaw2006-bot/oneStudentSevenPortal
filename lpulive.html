@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LPU Live</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="content" id="content"></main>
+<script src="common.js"></script>
+<script>
+if(initLayout('lpulive')){
+  let M=S.get('msgs',null);
+  if(!M){M=[{from:'Dr. Anil Sharma',text:'Tomorrow’s class will be at 10 AM. Do not forget to submit the assignment.',time:new Date().toISOString(),read:false}];S.set('msgs',M)}
+  const INCOMING=[
+    {from:'Prof. Neha Verma',text:'The project submission deadline has been extended by 2 days.'},
+    {from:'Rahul (Classmate)',text:'Please share tomorrow’s notes.'},
+    {from:'Ms. Simran Kaur',text:'You must bring your record file to the lab.'}
+  ];
+  $('#content').innerHTML=`
+  <h1 class="page-title">🎥 LPU Live</h1><p class="sub">Visit the official LPU Live website and view messages or notifications</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>🔗 Official website</h3>
+      <p class="sub">Click the button to visit the official LPU website.</p>
+      <a class="btn" href="https://lpulive.lpu.in" target="_blank" rel="noopener">Open LPU Live ↗</a>
+      <hr>
+      <h3>🔔 Notifications</h3>
+      <p class="sub">Receive instant notifications when a teacher or student sends a message.</p>
+      <button class="btn ghost sm" id="perm">Enable browser notifications</button>
+      <button class="btn sm" id="demo">Demo: naya message aaya</button>
+    </div>
+    <div class="card">
+      <h3>💬 Messages</h3>
+      <div class="chat" id="chat"></div>
+      <hr>
+      <select id="to">${TEACHERS.map(t=>`<option>${t.name}</option>`).join('')}<option>Classmates</option></select>
+      <textarea id="txt" rows="2" placeholder="Enter a message..." style="margin-top:10px"></textarea>
+      <button class="btn sm" id="send" style="margin-top:10px">Send ➤</button>
+    </div>
+  </div>`;
+
+  const chat=$('#chat');
+  function draw(){
+    chat.innerHTML=M.map(m=>`<div class="msg ${m.from==='me'?'me':''} ${m.read?'':'new'}"><b>${m.from==='me'?'You → '+esc(m.to||''):esc(m.from)}</b><br>${esc(m.text)}<small>${new Date(m.time).toLocaleString('en-IN')}</small></div>`).join('')||'<p class="sub">No messages</p>';
+    chat.scrollTop=chat.scrollHeight;
+  }
+  draw();
+  M.forEach(m=>m.read=true);S.set('msgs',M);
+
+  $('#send').onclick=()=>{
+    const t=$('#txt').value.trim();if(!t)return toast('Please enter a message first');
+    M.push({from:'me',to:$('#to').value,text:t,time:new Date().toISOString(),read:true});
+    S.set('msgs',M);$('#txt').value='';draw();toast('Message sent ✅');
+  };
+  $('#demo').onclick=()=>{
+    const d=INCOMING[Math.floor(Math.random()*INCOMING.length)];
+    M.push({...d,time:new Date().toISOString(),read:false});S.set('msgs',M);draw();
+    notify(d.from,d.text);
+  };
+  $('#perm').onclick=async()=>{
+    if(!('Notification' in window))return toast('Your browser does not support notifications');
+    const r=await Notification.requestPermission();
+    toast(r==='granted'?'Notifications ON ✅':'Permission was not granted');
+  };
+}
+</script>
+</body>
+</html>

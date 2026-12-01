@@ -22,6 +22,7 @@ function notify(title,body){
 
 /* ====== demo data (apne hisaab se badal lena) ====== */
 const MENU=[
+  {id:'profile',icon:'👤',name:'Student Profile',href:'profile.html'},
   {id:'attendance',icon:'📊',name:'Attendance',href:'attendance.html'},
   {id:'lpulive',icon:'🎥',name:'LPU Live',href:'lpulive.html'},
   {id:'ums',icon:'🏛️',name:'UMS',href:'https://ums.lpu.in',ext:true},
@@ -125,7 +126,7 @@ function initLayout(active){
     <div class="brand">Student<span>Hub</span></div>
     <div class="right">
       <button class="icon-btn" id="themeBtn" title="Dark / Light">🌙</button>
-      <div class="userbox"><div class="avatar" id="tAv">${av}</div><small>${esc(user.name)}</small></div>
+      <a href="profile.html" class="userbox" title="Open student profile"><div class="avatar" id="tAv">${av}</div><small>${esc(user.name)}</small></a>
     </div>
   </header>
   <input type="file" id="photoIn" accept="image/*" hidden>`);

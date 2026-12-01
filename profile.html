@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Profile | StudentHub</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="profile.css">
+</head>
+<body>
+<main class="content profile-content" id="content"></main>
+<script src="common.js"></script>
+<script>
+if (initLayout('profile')) {
+  const user = S.get('user');
+  if (!user.section) user.section = 'Not set';
+  S.set('user', user);
+
+  const attendance = overallAtt();
+  const attendanceClass = attColor(attendance);
+  const fee = feeState();
+  const paidPercent = Math.round((fee.paid / fee.total) * 100);
+  const photoMarkup = user.photo
+    ? `<img src="${user.photo}" alt="Student profile photo">`
+    : `<span>${esc((user.name || 'S').charAt(0).toUpperCase())}</span>`;
+
+  $('#content').innerHTML = `
+    <div class="profile-heading">
+      <div><p class="profile-eyebrow">STUDENT ACCOUNT</p><h1 class="page-title">My Profile</h1><p class="sub">Your personal and academic information in one place.</p></div>
+      <span class="profile-status"><i></i> Account active</span>
+    </div>
+
+    <section class="profile-hero card">
+      <div class="profile-cover"></div>
+      <div class="profile-identity">
+        <button class="profile-photo" id="changePhoto" title="Change profile photo" aria-label="Change profile photo">${photoMarkup}<span class="photo-edit">📷</span></button>
+        <div class="identity-copy"><h2 id="profileName">${esc(user.name)}</h2><p>Student · StudentHub</p><span class="reg-chip">Registration No. ${esc(user.reg)}</span></div>
+        <button class="btn ghost edit-profile" id="editName">✏️ Edit name</button>
+      </div>
+    </section>
+
+    <section class="profile-grid">
+      <article class="card profile-info-card">
+        <div class="section-heading"><div><span class="section-icon">🪪</span><h3>Personal information</h3></div><span class="muted-tag">PROFILE</span></div>
+        <div class="info-list">
+          <div class="info-row"><span>Full name</span><strong id="infoName">${esc(user.name)}</strong></div>
+          <div class="info-row"><span>Registration number</span><strong>${esc(user.reg)}</strong></div>
+          <div class="info-row section-edit-row"><span>Section name</span><div class="section-value"><strong id="sectionValue">${esc(user.section)}</strong><button id="editSection" class="text-action">Edit</button></div></div>
+          <div class="info-row"><span>Programme</span><strong>B.Tech · Computer Science & Engineering</strong></div>
+        </div>
+        <p class="profile-note">Your registration number is taken from your StudentHub login.</p>
+      </article>
+
+      <article class="card profile-visual-card">
+        <div class="section-heading"><div><span class="section-icon">📈</span><h3>Academic snapshot</h3></div><span class="muted-tag">OVERVIEW</span></div>
+        <div class="snapshot-grid">
+          <div class="snapshot-item"><div class="mini-ring attendance-ring" style="--value:${attendance}"><b>${attendance}%</b></div><strong>Attendance</strong><small>Overall attendance</small></div>
+          <div class="snapshot-item"><div class="grade-score">${cgpa()}</div><strong>Current CGPA</strong><small>Based on demo subjects</small></div>
+        </div>
+        <div class="fee-progress-head"><span>Fee payment progress</span><strong>${paidPercent}%</strong></div>
+        <div class="profile-progress"><i style="width:${paidPercent}%"></i></div>
+        <p class="profile-note">${money(fee.paid)} paid out of ${money(fee.total)} (demo data)</p>
+      </article>
+    </section>
+
+    <section class="profile-bottom-grid">
+      <div class="card tip-card"><span class="tip-icon">💡</span><div><h3>Keep your profile updated</h3><p>Add a clear photo and update your section name so your student details are easy to identify.</p></div></div>
+      <button class="logout-card" id="profileLogout"><span class="logout-symbol">↪</span><span><strong>Log out</strong><small>Sign out of your StudentHub account</small></span><span class="logout-arrow">→</span></button>
+    </section>
+  `;
+
+  $('#changePhoto').onclick = () => $('#photoIn').click();
+  $('#editName').onclick = () => {
+    const next = prompt('Enter your full name:', user.name || '');
+    if (next && next.trim()) { user.name = next.trim().slice(0, 50); S.set('user', user); location.reload(); }
+  };
+  $('#editSection').onclick = () => {
+    const next = prompt('Enter your section name (for example, K25XX):', user.section === 'Not set' ? '' : user.section);
+    if (next && next.trim()) { user.section = next.trim().slice(0, 40); S.set('user', user); $('#sectionValue').textContent = user.section; toast('Section name updated'); }
+  };
+  $('#profileLogout').onclick = () => $('#logout').click();
+}
+</script>
+</body>
+</html>
